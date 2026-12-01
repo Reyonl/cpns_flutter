@@ -4,6 +4,8 @@ import 'package:cpns_flutter/data/app_database.dart';
 void main() {
   test('database terbuka, seed terisi, dan query jalan', () async {
     final db = AppDatabase.instance;
+    // In-memory: tidak mengunci file DB yang dipakai test lain.
+    AppDatabase.pathOverride = ':memory:';
     final count = await db.countQuestions();
     // ignore: avoid_print
     print('PROBE total soal = $count');

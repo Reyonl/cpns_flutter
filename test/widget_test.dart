@@ -12,8 +12,11 @@ void main() {
   Future<void> warmUp(WidgetTester tester) async {
     // Buka & seed DB di zona async nyata; hasilnya di-cache singleton.
     // Setelah ini query berikutnya selesai via microtask sehingga aman
-    // di fake-async zone test.
+    // di fake-async zone test. Pakai in-memory supaya tidak mengunci
+    // file DB yang dipakai test lain yang jalan paralel.
+    AppDatabase.pathOverride = ':memory:';
     await tester.runAsync(() => AppDatabase.instance.stats());
+    AppDatabase.pathOverride = null;
   }
 
   testWidgets('Home menampilkan judul, kategori, dan progres', (tester) async {

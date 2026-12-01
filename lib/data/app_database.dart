@@ -21,6 +21,10 @@ class AppDatabase {
   /// tidak bergantung pada event loop nyata di luar fake-async zone).
   static bool forceNoIsolate = false;
 
+  /// Path database alternatif (dipakai test: in-memory supaya test file
+  /// yang jalan paralel tidak saling mengunci file DB yang sama).
+  static String? pathOverride;
+
   static const _dbName = 'cpns_trainer.db';
   static const _dbVersion = 1;
 
@@ -35,8 +39,7 @@ class AppDatabase {
       databaseFactory = databaseFactoryFfi;
     }
 
-    final basePath = await getDatabasesPath();
-    final path = p.join(basePath, _dbName);
+    final path = pathOverride ?? p.join(await getDatabasesPath(), _dbName);
 
     return openDatabase(
       path,
