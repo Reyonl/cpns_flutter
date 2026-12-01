@@ -22,9 +22,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Flutter (stable)
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pin versi sama dengan lokal supaya analyze/build reproducible.
+          flutter-version: '3.47.5'
           channel: stable
           cache: true
 
