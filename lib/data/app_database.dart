@@ -41,12 +41,33 @@ class AppDatabase {
 
     final path = pathOverride ?? p.join(await getDatabasesPath(), _dbName);
 
-    return openDatabase(
+    final db = await openDatabase(
       path,
       version: _dbVersion,
       onCreate: _onCreate,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
     );
+    // Sinkronkan bank soal: soal baru di seed_questions.dart ikut masuk
+    // ke DB yang sudah ada (tanpa menghapus riwayat jawaban lama).
+    await _syncSeed(db);
+    return db;
+  }
+
+  /// Insert soal dari seed yang belum ada di DB (dicocokkan dari teks soal).
+  Future<void> _syncSeed(Database db) async {
+    final rows = await db.query('questions', columns: ['question']);
+    final existing =
+        rows.map((r) => r['question'] as String).toSet();
+
+    final missing =
+        seedQuestions.where((q) => !existing.contains(q.question));
+    if (missing.isEmpty) return;
+
+    final batch = db.batch();
+    for (final q in missing) {
+      batch.insert('questions', q.toMap());
+    }
+    await batch.commit(noResult: true);
   }
 
   Future<void> _onCreate(Database db, int version) async {
